@@ -1,0 +1,1928 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#071511" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="TOP SECRET 🎄 2026 絕密聖誕回禮 · To 菜" />
+<meta property="og:description" content="點擊火漆蠟印拆封，打開專屬互動 3D 立體聖誕賀卡 ✨" />
+<title>TOP SECRET 🎄 2026 絕密聖誕回禮 · To 菜</title>
+<style>
+  :root {
+    --pine-dark: #071511;
+    --pine-mid: #102a21;
+    --cream-light: #fcf6e8;
+    --cream-mid: #f3e6cc;
+    --crimson: #9e1f28;
+    --crimson-bright: #c62834;
+    --ink: #2c2119;
+    --red-pen: #c62828;
+
+    --card-w: 326px;
+    --card-h: 440px;
+    --glare-x: 50%;
+    --glare-y: 35%;
+    --foil-pos: 50%;
+    --secret-reveal: 0.16;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 38%, #183a2d 0%, #0b1e18 52%, #050d0b 100%);
+    font-family: "PingFang TC", "Hiragino Sans CNS", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    color: #f7ecd6;
+    touch-action: none;
+  }
+
+  .app-shell {
+    position: relative;
+    width: 100vw;
+    height: 100dvh;
+    min-height: 580px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ambient-glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(620px 420px at 50% 48%, rgba(242, 193, 94, 0.14), transparent 70%),
+      radial-gradient(380px 320px at 18% 20%, rgba(198, 40, 52, 0.12), transparent 72%),
+      radial-gradient(420px 340px at 84% 78%, rgba(36, 114, 82, 0.16), transparent 72%);
+    z-index: 0;
+  }
+
+  #snowBgCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  #fxCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 25;
+  }
+
+  /* Top subtle badge */
+  .top-hud {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(9, 24, 19, 0.68);
+    border: 1px solid rgba(231, 194, 104, 0.3);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-size: 12px;
+    letter-spacing: 0.05em;
+    color: #f3dfb1;
+    white-space: nowrap;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    pointer-events: none;
+  }
+
+  .top-hud .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #e7c268;
+    box-shadow: 0 0 8px #e7c268;
+    animation: pulseDot 2s ease-in-out infinite;
+  }
+
+  @keyframes pulseDot {
+    0%, 100% { opacity: 0.5; transform: scale(0.9); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+
+  /* Toast notification */
+  .toast {
+    position: absolute;
+    top: max(52px, calc(env(safe-area-inset-top) + 44px));
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    z-index: 40;
+    padding: 7px 15px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(162, 29, 39, 0.95), rgba(108, 16, 24, 0.95));
+    border: 1px solid rgba(255, 232, 165, 0.62);
+    color: #fff6de;
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.44);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* 3D Stage */
+  .stage {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1500px;
+    perspective-origin: 50% 48%;
+    z-index: 10;
+    cursor: grab;
+  }
+  .stage:active {
+    cursor: grabbing;
+  }
+
+  .card-pivot {
+    position: relative;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .table-shadow {
+    position: absolute;
+    left: 0;
+    top: calc(var(--card-h) * 0.5 + 24px);
+    width: calc(var(--card-w) * 1.15);
+    height: 54px;
+    transform-origin: center;
+    background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0.22) 52%, transparent 76%);
+    filter: blur(10px);
+    pointer-events: none;
+    transform: translate(-50%, -50%) rotateX(90deg) translateZ(-12px);
+  }
+
+  .leaf-right, .leaf-left {
+    position: absolute;
+    left: 0;
+    top: calc(var(--card-h) * -0.5);
+    width: var(--card-w);
+    height: var(--card-h);
+    transform-style: preserve-3d;
+    transform-origin: 0% 50%;
+  }
+
+  .leaf-right {
+    transform: translateZ(0px);
+  }
+
+  .leaf-left {
+    transform: translateZ(2.4px) rotateY(0deg);
+    will-change: transform;
+  }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 3px 12px 12px 3px;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    overflow: hidden;
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.46);
+  }
+
+  .face-front-cover {
+    transform: translateZ(1.4px);
+    background:
+      radial-gradient(circle at var(--glare-x) var(--glare-y), rgba(255, 240, 195, 0.15), transparent 56%),
+      linear-gradient(155deg, #163d30 0%, #0f2c22 54%, #091d16 100%);
+    border: 1px solid rgba(231, 194, 104, 0.48);
+  }
+
+  .face-inside-left {
+    transform: rotateY(180deg) translateZ(1.4px);
+    border-radius: 12px 3px 3px 12px;
+    background:
+      linear-gradient(90deg, rgba(112, 83, 46, 0.02) 76%, rgba(78, 52, 22, 0.18) 100%),
+      radial-gradient(circle at 22% 20%, #fffaf0 0%, #f7ecd6 56%, #ecdbb8 100%);
+    border: 1px solid rgba(188, 152, 92, 0.56);
+  }
+
+  .face-inside-right {
+    transform: translateZ(1.4px);
+    background:
+      linear-gradient(270deg, rgba(112, 83, 46, 0.02) 76%, rgba(78, 52, 22, 0.18) 100%),
+      radial-gradient(circle at 78% 20%, #fffaf0 0%, #f7ecd6 56%, #ecdbb8 100%);
+    border: 1px solid rgba(188, 152, 92, 0.56);
+  }
+
+  /* Back cover: affectionate tartan nod to friend's original Holiday_Card.usdz */
+  .face-back-cover {
+    transform: rotateY(180deg) translateZ(1.4px);
+    border-radius: 12px 3px 3px 12px;
+    background-color: #4f2f1c;
+    background-image:
+      radial-gradient(circle at var(--glare-x) var(--glare-y), rgba(255, 232, 180, 0.16), transparent 55%),
+      repeating-linear-gradient(90deg,
+        transparent 0 22px, rgba(231, 194, 104, 0.15) 22px 24px,
+        transparent 24px 28px, rgba(162, 32, 42, 0.34) 28px 36px,
+        transparent 36px 52px, rgba(28, 14, 7, 0.32) 52px 66px),
+      repeating-linear-gradient(0deg,
+        transparent 0 22px, rgba(231, 194, 104, 0.15) 22px 24px,
+        transparent 24px 28px, rgba(162, 32, 42, 0.34) 28px 36px,
+        transparent 36px 52px, rgba(28, 14, 7, 0.32) 52px 66px);
+    border: 1px solid rgba(231, 194, 104, 0.48);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 26px;
+    text-align: center;
+  }
+
+  .paper-grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.2;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  }
+
+  .foil-text {
+    background: linear-gradient(
+      115deg,
+      #8b601b 0%,
+      #d6a846 22%,
+      #fff5c4 44%,
+      #f2cd71 58%,
+      #9a6a1d 78%,
+      #fbe39c 100%
+    );
+    background-size: 240% 240%;
+    background-position: var(--foil-pos) 50%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+  }
+
+  .sheen-overlay {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+      340px 260px at var(--glare-x) var(--glare-y),
+      rgba(255, 248, 220, 0.24) 0%,
+      rgba(255, 232, 168, 0.08) 38%,
+      transparent 70%
+    );
+    mix-blend-mode: screen;
+    z-index: 6;
+  }
+
+  /* === FRONT COVER === */
+  .cover-frame {
+    position: absolute;
+    inset: 14px;
+    border: 1.5px solid rgba(231, 194, 104, 0.68);
+    border-radius: 7px;
+    pointer-events: none;
+  }
+  .cover-frame::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    border: 1px solid rgba(231, 194, 104, 0.28);
+    border-radius: 4px;
+  }
+
+  .corner-ornament {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    border-color: rgba(244, 211, 126, 0.82);
+    border-style: solid;
+    pointer-events: none;
+  }
+  .corner-ornament.tl { top: 22px; left: 22px; border-width: 2px 0 0 2px; border-radius: 3px 0 0 0; }
+  .corner-ornament.tr { top: 22px; right: 22px; border-width: 2px 2px 0 0; border-radius: 0 3px 0 0; }
+  .corner-ornament.bl { bottom: 22px; left: 22px; border-width: 0 0 2px 2px; border-radius: 0 0 0 3px; }
+  .corner-ornament.br { bottom: 22px; right: 22px; border-width: 0 2px 2px 0; border-radius: 0 0 3px 0; }
+
+  .cover-content {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 26px 24px 24px;
+    text-align: center;
+  }
+
+  .dossier-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 10px;
+    border: 1px solid rgba(231, 194, 104, 0.65);
+    border-radius: 3px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    color: #f3d586;
+    background: rgba(8, 25, 19, 0.6);
+    margin-bottom: 10px;
+  }
+
+  .cover-crest {
+    width: 92px;
+    height: 92px;
+    margin: 0 0 8px;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+  }
+
+  .cover-title {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", "Songti TC", serif;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    line-height: 1.15;
+  }
+
+  .cover-subtitle {
+    margin: 5px 0 0;
+    font-size: 12.5px;
+    letter-spacing: 0.24em;
+    color: #e8cfa0;
+    font-weight: 500;
+  }
+
+  .cover-meta-box {
+    width: 100%;
+    margin-top: auto;
+    padding: 8px 10px;
+    border-top: 1px dashed rgba(231, 194, 104, 0.36);
+    border-bottom: 1px dashed rgba(231, 194, 104, 0.36);
+    font-size: 11.5px;
+    line-height: 1.6;
+    color: #efe1c1;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .cover-meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cover-meta-label {
+    font-family: ui-monospace, monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: rgba(231, 194, 104, 0.8);
+  }
+
+  /* Satin Ribbon & Interactive Wax Seal */
+  .ribbon-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 8;
+    pointer-events: none;
+    transition: opacity 0.65s ease, transform 0.65s ease;
+  }
+  .ribbon-wrap.unsealed {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+
+  .ribbon-h {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 69%;
+    height: 20px;
+    transform: translateY(-50%);
+    background: linear-gradient(180deg, #b82532 0%, #83121c 52%, #ad202d 82%, #640c13 100%);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 200, 200, 0.34);
+    border-top: 1px solid rgba(238, 202, 118, 0.62);
+    border-bottom: 1px solid rgba(238, 202, 118, 0.62);
+  }
+
+  .ribbon-v {
+    display: none;
+  }
+
+  .wax-seal-btn {
+    position: absolute;
+    left: 50%;
+    top: 69%;
+    transform: translate(-50%, -50%);
+    width: 68px;
+    height: 68px;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+    pointer-events: auto;
+    z-index: 9;
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .wax-seal-btn:hover {
+    transform: translate(-50%, -50%) scale(1.08);
+  }
+  .wax-seal-btn:active {
+    transform: translate(-50%, -50%) scale(0.94);
+  }
+
+  .wax-ring {
+    position: absolute;
+    inset: -7px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(255, 226, 146, 0.68);
+    animation: sealPulse 2.2s ease-out infinite;
+    pointer-events: none;
+  }
+  @keyframes sealPulse {
+    0% { transform: scale(0.92); opacity: 0.88; }
+    100% { transform: scale(1.4); opacity: 0; }
+  }
+
+  .seal-hint {
+    position: absolute;
+    left: 50%;
+    top: calc(69% + 41px);
+    transform: translateX(-50%);
+    padding: 3.5px 11px;
+    border-radius: 999px;
+    background: rgba(8, 22, 17, 0.92);
+    border: 1px solid rgba(244, 211, 126, 0.62);
+    color: #ffe9b0;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    pointer-events: none;
+    animation: floatHint 2.1s ease-in-out infinite;
+  }
+  @keyframes floatHint {
+    0%, 100% { transform: translateX(-50%) translateY(0px); }
+    50% { transform: translateX(-50%) translateY(-4px); }
+  }
+
+  /* === INSIDE PAGES WITH GENEROUS SPINE CLEARANCE FOR 3D POP-UP === */
+  .page-inner {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+  }
+  .page-inner.left-pad {
+    padding: 18px 66px 16px 18px;
+  }
+  .page-inner.right-pad {
+    padding: 18px 18px 16px 66px;
+  }
+
+  .page-border {
+    position: absolute;
+    inset: 10px;
+    border: 1px solid rgba(186, 146, 78, 0.44);
+    border-radius: 7px;
+    pointer-events: none;
+  }
+
+  /* Inside Left: Grading Sheet */
+  .sheet-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 6px;
+    border-bottom: 1.5px solid rgba(158, 31, 40, 0.32);
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+
+  .sheet-title {
+    margin: 0;
+    font-family: "Kaiti TC", "STKaiti", "BiauKai", Georgia, serif;
+    font-size: 15.5px;
+    font-weight: 700;
+    color: #2c1e15;
+    letter-spacing: 0.03em;
+  }
+  .sheet-sub {
+    font-size: 9.8px;
+    color: #7c624b;
+    letter-spacing: 0.04em;
+    margin-top: 2px;
+  }
+
+  .grade-stamp {
+    flex-shrink: 0;
+    transform: rotate(8deg);
+    border: 2px solid var(--red-pen);
+    color: var(--red-pen);
+    border-radius: 6px;
+    padding: 2px 6px;
+    text-align: center;
+    line-height: 1.05;
+    box-shadow: inset 0 0 0 1px rgba(198, 40, 40, 0.25);
+    background: rgba(255, 245, 240, 0.55);
+  }
+  .grade-stamp .big {
+    display: block;
+    font-family: Georgia, serif;
+    font-size: 16.5px;
+    font-weight: 900;
+    letter-spacing: -0.02em;
+  }
+  .grade-stamp .small {
+    display: block;
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .rubric-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  .rubric-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 5px 8px;
+    border-radius: 5px;
+    background: rgba(212, 182, 128, 0.17);
+    border-bottom: 1px dashed rgba(145, 112, 68, 0.26);
+    font-size: 11.2px;
+  }
+  .rubric-name {
+    color: #3d2c20;
+    font-weight: 600;
+  }
+  .rubric-score {
+    color: var(--red-pen);
+    font-weight: 800;
+    font-family: Georgia, serif;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+
+  .teacher-note {
+    position: relative;
+    padding: 9px 10px;
+    border-left: 2.5px solid var(--red-pen);
+    background: rgba(198, 40, 40, 0.055);
+    border-radius: 0 6px 6px 0;
+    font-family: "Kaiti TC", "STKaiti", "BiauKai", "PingFang TC", serif;
+    font-size: 11.8px;
+    line-height: 1.56;
+    color: #8c1e22;
+    margin-bottom: auto;
+  }
+  .teacher-note strong {
+    display: block;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    margin-bottom: 2px;
+    color: var(--red-pen);
+  }
+
+  /* HIDDEN TILT-REVEAL METALLIC FOIL BOX */
+  .secret-foil-box {
+    margin-top: 8px;
+    padding: 9px 9px;
+    border-radius: 7px;
+    border: 1px solid rgba(199, 157, 74, 0.42);
+    background:
+      linear-gradient(120deg, rgba(226, 200, 148, 0.24), rgba(250, 240, 215, 0.5), rgba(226, 200, 148, 0.24));
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .secret-hint-label {
+    font-size: 9.2px;
+    color: #8d6d41;
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+
+  .secret-foil-msg {
+    font-size: 11.4px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    line-height: 1.42;
+    background: linear-gradient(
+      115deg,
+      #5c3706 0%,
+      #a86f12 24%,
+      #f2c557 46%,
+      #9c620e 66%,
+      #4f2e04 100%
+    );
+    background-size: 260% 260%;
+    background-position: var(--foil-pos) 50%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    opacity: var(--secret-reveal);
+    transition: opacity 0.18s ease-out;
+    filter: drop-shadow(0 1px 4px rgba(212, 152, 34, calc(var(--secret-reveal) * 0.45)));
+  }
+
+  /* Inside Right: Letter + Contract */
+  .letter-to {
+    font-family: "Kaiti TC", "STKaiti", "BiauKai", Georgia, serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #8f1d24;
+    margin: 0 0 7px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .letter-date {
+    font-family: ui-monospace, monospace;
+    font-size: 9.8px;
+    color: #8c6d48;
+    font-weight: 500;
+  }
+
+  .letter-body {
+    font-family: "Kaiti TC", "STKaiti", "BiauKai", "PingFang TC", serif;
+    font-size: 12.6px;
+    line-height: 1.7;
+    color: #2e2219;
+    margin: 0 0 8px;
+    white-space: pre-line;
+  }
+
+  .letter-sign {
+    text-align: right;
+    font-family: "Kaiti TC", "STKaiti", "BiauKai", Georgia, serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #164030;
+    margin-bottom: 10px;
+  }
+
+  .contract-box {
+    margin-top: auto;
+    padding: 10px 10px 11px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgba(18, 51, 40, 0.08), rgba(158, 31, 40, 0.06));
+    border: 1px dashed rgba(158, 31, 40, 0.48);
+    position: relative;
+    min-height: 98px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .contract-title {
+    font-size: 10.8px;
+    font-weight: 800;
+    color: #7c1820;
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .contract-status {
+    font-size: 10.4px;
+    color: #5c4635;
+    margin: 3px 0 7px;
+    min-height: 15px;
+  }
+
+  .contract-actions {
+    position: relative;
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    min-height: 34px;
+  }
+
+  .btn-accept {
+    flex: 1.3;
+    border: none;
+    border-radius: 7px;
+    padding: 8px 6px;
+    font-size: 11.2px;
+    font-weight: 700;
+    color: #fff8e6;
+    background: linear-gradient(135deg, #b82431 0%, #86141e 100%);
+    box-shadow: 0 4px 12px rgba(158, 31, 40, 0.35), inset 0 1px 0 rgba(255, 224, 178, 0.4);
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+    position: relative;
+    z-index: 2;
+  }
+  .btn-accept:hover {
+    transform: translateY(-1px);
+  }
+  .btn-accept:active {
+    transform: scale(0.96);
+  }
+
+  .btn-reject {
+    flex: 0.85;
+    border: 1px solid rgba(110, 82, 54, 0.38);
+    border-radius: 7px;
+    padding: 8px 5px;
+    font-size: 10.8px;
+    font-weight: 600;
+    color: #6b5442;
+    background: rgba(255, 250, 238, 0.9);
+    cursor: pointer;
+    transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
+    position: relative;
+    z-index: 3;
+  }
+
+  .signed-seal {
+    position: absolute;
+    right: 8px;
+    bottom: 6px;
+    width: 68px;
+    height: 68px;
+    border-radius: 50%;
+    border: 2.5px solid #c62828;
+    color: #c62828;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 9.5px;
+    font-weight: 900;
+    line-height: 1.15;
+    letter-spacing: 0.04em;
+    background: rgba(255, 244, 236, 0.88);
+    box-shadow: inset 0 0 0 2px rgba(198, 40, 40, 0.25);
+    transform: rotate(-16deg) scale(2.1);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.32s ease;
+    z-index: 5;
+  }
+  .signed-seal.stamped {
+    transform: rotate(-14deg) scale(1);
+    opacity: 0.95;
+  }
+
+  /* === TRUE 3D POP-UP DIORAMA ALONG THE SPINE (Zero text occlusion!) === */
+  .popup-root {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 0;
+    height: 0;
+    transform-style: preserve-3d;
+    pointer-events: none;
+    z-index: 12;
+  }
+
+  .popup-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-style: preserve-3d;
+    transform-origin: center bottom;
+    will-change: transform, opacity;
+  }
+
+  /* 3D Origami Tree (cross-fin volume, sleek width fits spine corridor!) */
+  .tree-wrap {
+    width: 112px;
+    height: 162px;
+    margin-left: -56px;
+    margin-top: -158px;
+    position: relative;
+    transform-style: preserve-3d;
+  }
+  .tree-fin {
+    position: absolute;
+    inset: 0;
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.28));
+  }
+  .tree-fin.fin-a { transform: rotateY(24deg); }
+  .tree-fin.fin-b { transform: rotateY(-24deg); }
+
+  /* Interactive Hero "菜" Character in Cocoa Mug */
+  .cai-hero {
+    width: 98px;
+    height: 102px;
+    margin-left: -49px;
+    margin-top: -10px;
+    cursor: pointer;
+    pointer-events: auto;
+    position: relative;
+    transition: filter 0.2s ease;
+    filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.36));
+  }
+  .cai-hero:hover {
+    filter: drop-shadow(0 12px 18px rgba(242, 198, 92, 0.58));
+  }
+  .cai-svg-wrap {
+    width: 100%;
+    height: 100%;
+    transform-origin: center bottom;
+  }
+  .cai-hero.bouncing .cai-svg-wrap {
+    animation: jellyBounce 0.56s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  @keyframes jellyBounce {
+    0% { transform: scale(1, 1) translateY(0); }
+    25% { transform: scale(1.16, 0.84) translateY(6px); }
+    55% { transform: scale(0.92, 1.12) translateY(-10px); }
+    80% { transform: scale(1.04, 0.96) translateY(1px); }
+    100% { transform: scale(1, 1) translateY(0); }
+  }
+
+  .speech-bubble {
+    position: absolute;
+    left: 50%;
+    bottom: 98px;
+    transform: translateX(-50%) translateY(8px) scale(0.85);
+    padding: 6px 11px;
+    border-radius: 12px;
+    background: #fffaf0;
+    border: 1.5px solid #d49c3a;
+    color: #2c1e14;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 20;
+  }
+  .speech-bubble::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    width: 10px;
+    height: 10px;
+    background: #fffaf0;
+    border-right: 1.5px solid #d49c3a;
+    border-bottom: 1.5px solid #d49c3a;
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .speech-bubble.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+
+  .poke-pill {
+    position: absolute;
+    left: 50%;
+    bottom: -14px;
+    transform: translateX(-50%);
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(16, 42, 33, 0.9);
+    border: 1px solid rgba(244, 211, 126, 0.68);
+    color: #ffebb6;
+    font-size: 9.2px;
+    font-weight: 600;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+  }
+
+  /* Back Cover Seal */
+  .back-badge {
+    width: 156px;
+    height: 156px;
+    border-radius: 50%;
+    border: 2px solid rgba(235, 198, 114, 0.72);
+    background: radial-gradient(circle, rgba(22, 11, 6, 0.72), rgba(44, 22, 11, 0.88));
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45), inset 0 0 0 5px rgba(235, 198, 114, 0.16);
+  }
+  .back-egg {
+    margin-top: 22px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: rgba(20, 10, 5, 0.7);
+    border: 1px solid rgba(235, 198, 114, 0.42);
+    font-size: 11px;
+    line-height: 1.5;
+    color: #f6e1b2;
+  }
+
+  .fairy-light {
+    animation: twinkle 1.8s ease-in-out infinite;
+  }
+  .fairy-light:nth-child(2n) { animation-delay: 0.6s; }
+  .fairy-light:nth-child(3n) { animation-delay: 1.1s; }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.45; }
+    50% { opacity: 1; }
+  }
+
+  /* Bottom Floating Control Dock */
+  .control-dock {
+    position: absolute;
+    bottom: max(14px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 35;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px;
+    border-radius: 999px;
+    background: rgba(8, 22, 17, 0.76);
+    border: 1px solid rgba(231, 194, 104, 0.34);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    max-width: calc(100vw - 20px);
+  }
+
+  .dock-btn {
+    border: none;
+    background: rgba(255, 245, 220, 0.08);
+    color: #f6e4bc;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 7px 12px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: background 0.2s, transform 0.15s, color 0.2s;
+  }
+  .dock-btn:hover {
+    background: rgba(231, 194, 104, 0.22);
+    color: #fff8e4;
+  }
+  .dock-btn:active {
+    transform: scale(0.95);
+  }
+  .dock-btn.active {
+    background: linear-gradient(135deg, rgba(198, 40, 52, 0.88), rgba(140, 20, 30, 0.92));
+    color: #fff6e0;
+    box-shadow: 0 2px 10px rgba(198, 40, 52, 0.4);
+  }
+
+  @media (max-width: 460px) {
+    .dock-btn {
+      padding: 6px 9px;
+      font-size: 11px;
+    }
+    .top-hud {
+      font-size: 11px;
+      padding: 5px 11px;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell" id="appShell">
+  <div class="ambient-glow"></div>
+  <canvas id="snowBgCanvas"></canvas>
+
+  <div class="top-hud" id="topHud">
+    <span class="dot"></span>
+    <span id="hudText">拖曳任意角度 3D 旋轉 · 點擊火漆蠟印拆封</span>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <div class="stage" id="stage">
+    <div class="card-pivot" id="cardPivot">
+      <div class="table-shadow" id="tableShadow"></div>
+
+      <!-- RIGHT BASE LEAF (Inside Right + Back Cover) -->
+      <div class="leaf-right" id="leafRight">
+        <!-- Inside Right Page -->
+        <div class="face face-inside-right paper-grain">
+          <div class="page-border"></div>
+          <div class="sheen-overlay"></div>
+          <div class="page-inner right-pad">
+            <div class="letter-to">
+              <span id="letterTo">To 菜：</span>
+              <span class="letter-date" id="letterDate">2026.12.25</span>
+            </div>
+    
+            <p class="letter-body" id="letterBody"></p>
+    
+            <div class="letter-sign" id="letterSign">— Jack Sir 🎄</div>
+    
+            <!-- Interactive 2027 Undercover Renewal Contract -->
+            <div class="contract-box" id="contractBox">
+              <div class="contract-title">
+                <span>🕵️ 2027 臥底續約同意書</span>
+                <span style="font-family:monospace;font-size:9px;opacity:0.75;">2027-XMAS</span>
+              </div>
+              <div class="contract-status" id="contractStatus">請選擇是否批准 Jack Sir 來年繼續做你臥底：</div>
+              <div class="contract-actions" id="contractActions">
+                <button class="btn-accept" id="btnAccept" type="button">✍️ 確認續約</button>
+                <button class="btn-reject" id="btnReject" type="button">拒絕續約</button>
+              </div>
+              <div class="signed-seal" id="signedSeal">
+                <span>已正式簽約</span>
+                <span style="font-size:11.5px;margin:1px 0;">2027 生效</span>
+                <span style="font-size:7.5px;">★ JACK SIR ★</span>
+              </div>
+            </div>
+          </div>
+        </div>
+    
+        <!-- Back Cover (Plaid homage + Easter egg!) -->
+        <div class="face face-back-cover paper-grain">
+          <div class="cover-frame"></div>
+          <div class="sheen-overlay"></div>
+          <div class="back-badge">
+            <svg width="44" height="44" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+              <circle cx="32" cy="34" r="18" fill="rgba(231,194,104,0.16)" stroke="#f2cd71" stroke-width="1.8"/>
+              <path d="M22 36c-2-8 4-15 10-12 6-3 12 4 10 12-1 6-6 9-10 9s-9-3-10-9z" fill="#70b868" stroke="#f7df99" stroke-width="1.5"/>
+              <circle cx="28" cy="35" r="1.8" fill="#1e2d1d"/>
+              <circle cx="36" cy="35" r="1.8" fill="#1e2d1d"/>
+              <path d="M30 39c1.2 1.3 2.8 1.3 4 0" stroke="#1e2d1d" stroke-width="1.5" stroke-linecap="round"/>
+              <path d="M26 22l6-10 6 10z" fill="#c62834" stroke="#f7df99" stroke-width="1.3"/>
+              <circle cx="32" cy="11" r="2.6" fill="#fff4d2"/>
+            </svg>
+            <div class="foil-text" style="font-family:Georgia,serif;font-size:11px;font-weight:700;letter-spacing:0.14em;margin-top:6px;">EDITION 2026</div>
+            <div style="font-size:10px;color:#eed7a1;margin-top:2px;letter-spacing:0.08em;">FOR 菜 · BY JACK SIR</div>
+          </div>
+          <div class="back-egg">
+            連卡片背面都轉過嚟睇 👀<br/>
+            果然夠晒細心，2027 情報網就靠你啦！
+          </div>
+        </div>
+      </div>
+    
+      <!-- LEFT FLAP LEAF (Front Cover + Inside Left Page) -->
+      <div class="leaf-left" id="leafLeft">
+        <!-- Front Cover -->
+        <div class="face face-front-cover paper-grain">
+          <div class="cover-frame"></div>
+          <div class="corner-ornament tl"></div>
+          <div class="corner-ornament tr"></div>
+          <div class="corner-ornament bl"></div>
+          <div class="corner-ornament br"></div>
+          <div class="sheen-overlay"></div>
+    
+          <div class="cover-content">
+            <div class="dossier-tag">
+              <span>★</span>
+              <span>TOP SECRET // CASE 1225</span>
+              <span>★</span>
+            </div>
+    
+            <!-- Golden Foil "菜" & Christmas Star Crest -->
+            <svg class="cover-crest" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+              <defs>
+                <linearGradient id="gGold" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#b58328"/>
+                  <stop offset="45%" stop-color="#fff0b3"/>
+                  <stop offset="75%" stop-color="#d8a53d"/>
+                  <stop offset="100%" stop-color="#8b5e18"/>
+                </linearGradient>
+              </defs>
+              <circle cx="60" cy="62" r="44" stroke="url(#gGold)" stroke-width="2" stroke-dasharray="4 3" opacity="0.85"/>
+              <circle cx="60" cy="62" r="36" stroke="url(#gGold)" stroke-width="1.2" opacity="0.55"/>
+              <path d="M60 7l3.2 8.2L72 18.4l-8.8 3.2L60 30l-3.2-8.4L48 18.4l8.8-3.2z" fill="url(#gGold)"/>
+              <path d="M26 88c6-2 11 1 14 6-6 2-11-1-14-6z" fill="#2f7d57" stroke="url(#gGold)" stroke-width="1"/>
+              <path d="M94 88c-6-2-11 1-14 6 6 2 11-1 14-6z" fill="#2f7d57" stroke="url(#gGold)" stroke-width="1"/>
+              <circle cx="60" cy="98" r="3" fill="#c62834"/>
+              <circle cx="53" cy="96" r="2.2" fill="#e03a47"/>
+              <circle cx="67" cy="96" r="2.2" fill="#e03a47"/>
+              <path d="M46 66c-3-11 4-19 14-15 10-4 17 4 14 15-2 9-8 14-14 14s-12-5-14-14z" fill="rgba(116,184,104,0.28)" stroke="url(#gGold)" stroke-width="2.2"/>
+              <path d="M51 54c-4-4-2-10 4-9 2-5 8-5 10 0 6-1 8 5 4 9" stroke="url(#gGold)" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="54" cy="65" r="2.1" fill="#fff0b3"/>
+              <circle cx="66" cy="65" r="2.1" fill="#fff0b3"/>
+              <path d="M57 70c2 2.2 4 2.2 6 0" stroke="#fff0b3" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+    
+            <div>
+              <h1 class="cover-title foil-text">MERRY<br/>CHRISTMAS</h1>
+              <p class="cover-subtitle">絕密聖誕回禮檔案</p>
+            </div>
+    
+            <div class="cover-meta-box">
+              <div class="cover-meta-row">
+                <span class="cover-meta-label">RECIPIENT</span>
+                <span style="font-weight:700;color:#ffeab5;" id="coverTo">菜（特別行動組）</span>
+              </div>
+              <div class="cover-meta-row">
+                <span class="cover-meta-label">DISPATCHED BY</span>
+                <span id="coverFrom">Jack Sir</span>
+              </div>
+            </div>
+          </div>
+    
+          <!-- Ribbon & Wax Seal -->
+          <div class="ribbon-wrap" id="ribbonWrap">
+            <div class="ribbon-v"></div>
+            <div class="ribbon-h"></div>
+            <button class="wax-seal-btn" id="waxSealBtn" type="button" aria-label="拆開火漆蠟印打開賀卡">
+              <span class="wax-ring"></span>
+              <svg viewBox="0 0 80 80" width="68" height="68">
+                <defs>
+                  <radialGradient id="waxGrad" cx="35%" cy="30%" r="70%">
+                    <stop offset="0%" stop-color="#e34552"/>
+                    <stop offset="48%" stop-color="#a81b26"/>
+                    <stop offset="100%" stop-color="#5d0b12"/>
+                  </radialGradient>
+                </defs>
+                <path d="M40 4 C51 3, 62 7, 68 15 C75 24, 77 36, 74 47 C72 58, 65 68, 54 73 C44 77, 32 77, 22 71 C12 66, 5 55, 5 43 C4 31, 9 19, 18 12 C25 6, 33 4, 40 4 Z" fill="url(#waxGrad)" stroke="#7c1019" stroke-width="1.5"/>
+                <circle cx="40" cy="40" r="25" fill="none" stroke="rgba(255,212,140,0.48)" stroke-width="1.6"/>
+                <circle cx="40" cy="40" r="21" fill="rgba(86,10,16,0.28)" stroke="rgba(255,190,150,0.25)" stroke-width="1"/>
+                <text x="40" y="47" text-anchor="middle" fill="#ffe0a6" font-family="Kaiti TC, STKaiti, serif" font-size="24" font-weight="700">菜</text>
+              </svg>
+            </button>
+            <div class="seal-hint">點擊火漆蠟印拆封 ✨</div>
+          </div>
+        </div>
+    
+        <!-- Inside Left Page (Teacher Red-Pen Grading + Hidden Metallic Foil Secret) -->
+        <div class="face face-inside-left paper-grain">
+          <div class="page-border"></div>
+          <div class="sheen-overlay"></div>
+          <div class="page-inner left-pad">
+            <div class="sheet-header">
+              <div>
+                <h2 class="sheet-title">🎅 聖誕卡年終批改表</h2>
+                <div class="sheet-sub">批改老師：Jack Sir · 2026 學年</div>
+              </div>
+              <div class="grade-stamp">
+                <span class="big">A++</span>
+                <span class="small">極度優秀</span>
+              </div>
+            </div>
+    
+            <div class="rubric-list">
+              <div class="rubric-row">
+                <span class="rubric-name">🎨 聖誕插畫＆隻菜</span>
+                <span class="rubric-score">100 / 100 ✓</span>
+              </div>
+              <div class="rubric-row">
+                <span class="rubric-name">✨ 3D USDZ 燙金工藝</span>
+                <span class="rubric-score">S+ 級 ✓</span>
+              </div>
+              <div class="rubric-row">
+                <span class="rubric-name">💌 關心老師加油誠意</span>
+                <span class="rubric-score">爆燈 ★★★</span>
+              </div>
+            </div>
+    
+            <div class="teacher-note">
+              <strong>紅筆評語：</strong>
+              收到你張識自己打開嘅 3D 聖誕卡超驚喜！隻「菜」浸喺熱朱古力杯太可愛啦～咁有心機，值得嘉獎！
+            </div>
+    
+            <!-- Tilt-to-reveal hidden gold foil message -->
+            <div class="secret-foil-box" id="secretFoilBox">
+              <div class="secret-hint-label" id="secretHintLabel">✦ 左右轉張卡反光，睇隱藏燙金暗字 ✦</div>
+              <div class="secret-foil-msg" id="secretFoilMsg">
+                ✨ 隱藏彩蛋：2027 臥底任務包埋請飲熱朱古力 ☕ ✨
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    
+      <!-- TRUE 3D POP-UP DIORAMA ANCHORED AT THE SPINE -->
+      <div class="popup-root" id="popupRoot">
+        <!-- Pop-up Layer 1: 3D Cross-Fin Origami Christmas Tree -->
+        <div class="popup-layer" id="popupTree">
+          <div class="tree-wrap">
+            <svg class="tree-fin fin-a" viewBox="0 0 130 185" fill="none">
+              <defs>
+                <linearGradient id="pineA" x1="65" y1="20" x2="65" y2="164" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#2f855a"/>
+                  <stop offset="55%" stop-color="#1c5c3e"/>
+                  <stop offset="100%" stop-color="#113c28"/>
+                </linearGradient>
+              </defs>
+              <ellipse cx="65" cy="172" rx="48" ry="10" fill="#f9f3e3" stroke="#d8c399" stroke-width="1.4"/>
+              <rect x="57" y="150" width="16" height="22" rx="3" fill="#6b3e26"/>
+              <path d="M65 20 L93 66 L80 63 L105 106 L88 103 L116 152 L14 152 L42 103 L25 106 L50 63 L37 66 Z" fill="url(#pineA)" stroke="#e7c268" stroke-width="1.6" stroke-linejoin="round"/>
+              <path d="M44 70 Q65 82 86 70" stroke="#f7da84" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <path d="M32 110 Q65 128 98 110" stroke="#f7da84" stroke-width="2.1" fill="none" stroke-linecap="round"/>
+              <path d="M22 142 Q65 158 108 142" stroke="#f7da84" stroke-width="2" fill="none" stroke-linecap="round"/>
+              <path d="M65 4 L69 13.5 L79.5 14.5 L71.5 21.5 L74 32 L65 26 L56 32 L58.5 21.5 L50.5 14.5 L61 13.5 Z" fill="#ffe794" stroke="#c88d22" stroke-width="1.2"/>
+              <circle class="fairy-light" cx="55" cy="58" r="3.4" fill="#ffdf70"/>
+              <circle class="fairy-light" cx="76" cy="64" r="3.2" fill="#ff6b6b"/>
+              <circle class="fairy-light" cx="45" cy="96" r="3.5" fill="#ffe98a"/>
+              <circle class="fairy-light" cx="68" cy="90" r="3.2" fill="#7ce8ff"/>
+              <circle class="fairy-light" cx="87" cy="100" r="3.5" fill="#ff6b6b"/>
+              <circle class="fairy-light" cx="37" cy="134" r="3.8" fill="#ff6b6b"/>
+              <circle class="fairy-light" cx="62" cy="130" r="3.8" fill="#ffe98a"/>
+              <circle class="fairy-light" cx="92" cy="136" r="3.6" fill="#7ce8ff"/>
+            </svg>
+            <svg class="tree-fin fin-b" viewBox="0 0 130 185" fill="none" style="opacity:0.9;">
+              <path d="M65 24 L90 67 L78 64 L102 106 L86 103 L111 152 L19 152 L44 103 L28 106 L52 64 L40 67 Z" fill="#174d34" stroke="#d8ae52" stroke-width="1.2" stroke-linejoin="round"/>
+              <circle class="fairy-light" cx="58" cy="78" r="3.2" fill="#ffdf70"/>
+              <circle class="fairy-light" cx="78" cy="122" r="3.4" fill="#ff6b6b"/>
+              <circle class="fairy-light" cx="50" cy="124" r="3.3" fill="#7ce8ff"/>
+            </svg>
+          </div>
+        </div>
+    
+        <!-- Pop-up Layer 2: Interactive Cute Santa "菜" in Steaming Hot Cocoa Mug -->
+        <div class="popup-layer" id="popupCai">
+          <div class="cai-hero" id="caiHero" title="戳下隻菜！">
+            <div class="speech-bubble" id="speechBubble">Merry Christmas! 🎄</div>
+            <div class="cai-svg-wrap">
+              <svg viewBox="0 0 130 132" width="98" height="102" fill="none">
+                <defs>
+                  <linearGradient id="mugGrad" x1="25" y1="68" x2="105" y2="120" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#d4453a"/>
+                    <stop offset="60%" stop-color="#a82328"/>
+                    <stop offset="100%" stop-color="#761419"/>
+                  </linearGradient>
+                  <linearGradient id="leafGrad" x1="65" y1="26" x2="65" y2="82" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#8be067"/>
+                    <stop offset="100%" stop-color="#489e47"/>
+                  </linearGradient>
+                </defs>
+                <path d="M40 34 Q35 24 41 16" stroke="rgba(255,250,235,0.75)" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+                <path d="M92 36 Q98 26 91 18" stroke="rgba(255,250,235,0.7)" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+                <path d="M97 79 C114 79, 114 106, 95 106" stroke="#b92a31" stroke-width="8" stroke-linecap="round" fill="none"/>
+                <path d="M97 79 C114 79, 114 106, 95 106" stroke="#e45750" stroke-width="3" stroke-linecap="round" fill="none"/>
+                <ellipse cx="64" cy="74" rx="35" ry="12" fill="#f7ead3" stroke="#e4c287" stroke-width="1.5"/>
+                <ellipse cx="64" cy="74" rx="30" ry="9" fill="#5e2e19"/>
+                <rect x="38" y="66" width="14" height="11" rx="4" transform="rotate(-12 38 66)" fill="#fff6eb" stroke="#e3c7b2" stroke-width="1"/>
+                <rect x="78" y="67" width="13" height="10" rx="4" transform="rotate(14 78 67)" fill="#ffe3e8" stroke="#e4b6be" stroke-width="1"/>
+                <circle cx="51" cy="46" r="13" fill="url(#leafGrad)" stroke="#337534" stroke-width="1.5"/>
+                <circle cx="64" cy="41" r="14" fill="url(#leafGrad)" stroke="#337534" stroke-width="1.5"/>
+                <circle cx="77" cy="46" r="13" fill="url(#leafGrad)" stroke="#337534" stroke-width="1.5"/>
+                <path d="M47 54 C47 45, 81 45, 81 54 C83 68, 76 76, 64 76 C52 76, 45 68, 47 54 Z" fill="#fffbe8" stroke="#85b568" stroke-width="1.6"/>
+                <circle cx="56" cy="59" r="3" fill="#2b211a"/>
+                <circle cx="55" cy="58" r="1" fill="#ffffff"/>
+                <circle cx="72" cy="59" r="3" fill="#2b211a"/>
+                <circle cx="71" cy="58" r="1" fill="#ffffff"/>
+                <ellipse cx="50" cy="63" rx="4" ry="2.2" fill="#ff9e9e" opacity="0.72"/>
+                <ellipse cx="78" cy="63" rx="4" ry="2.2" fill="#ff9e9e" opacity="0.72"/>
+                <path d="M60 63 Q64 67 68 63" stroke="#5c3b28" stroke-width="1.9" stroke-linecap="round" fill="none"/>
+                <path d="M51 33 C55 15, 76 11, 86 24 C78 25, 74 28, 75 33 Z" fill="#d12935" stroke="#8d141d" stroke-width="1.3"/>
+                <rect x="49" y="30" width="29" height="7" rx="3.5" fill="#fffaf0" stroke="#dfd2bb" stroke-width="1"/>
+                <circle cx="88" cy="25" r="4.5" fill="#fffaf0" stroke="#dfd2bb" stroke-width="1"/>
+                <path d="M30 74 L35 112 C37 121, 91 121, 93 112 L98 74 C88 83, 40 83, 30 74 Z" fill="url(#mugGrad)" stroke="#f2cf7e" stroke-width="1.5"/>
+                <path d="M31 76 C37 86, 42 82, 45 90 C48 97, 55 83, 61 89 C67 95, 73 83, 79 91 C84 97, 90 83, 97 76 C87 83, 41 83, 31 76 Z" fill="#fff7e2" opacity="0.94"/>
+                <path d="M64 95 L66.3 100.5 L72 101 L67.6 104.8 L69 110.5 L64 107.4 L59 110.5 L60.4 104.8 L56 101 L61.7 100.5 Z" fill="#ffdf7e"/>
+              </svg>
+            </div>
+            <div class="poke-pill">👆 戳下隻菜</div>
+          </div>
+        </div>
+      </div>
+    
+    </div>
+  </div>
+
+  <canvas id="fxCanvas"></canvas>
+  <div class="control-dock">
+    <button class="dock-btn" id="btnToggleOpen" type="button">📖 打開賀卡</button>
+    <button class="dock-btn" id="btnFlipBack" type="button">🔄 睇背面</button>
+    <button class="dock-btn" id="btnSnow" type="button">❄️ 落大雪</button>
+    <button class="dock-btn" id="btnMusic" type="button">🎵 音樂盒</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  /* ===========================================================
+     🎄 方便自訂內容區（你想改任何文字，直接改呢度就得！）
+     =========================================================== */
+  const CARD_CONFIG = {
+    recipientName: "菜心",
+    coverTo: "菜心（特別行動組）",
+    senderName: "JackHon",
+    dateText: "2026.12.25",
+    letterBody:
+`Merry Christmas! 🎄
+多謝你整咗張咁靚嘅 3D 聖誕卡俾我，仲有實境AR，超有心思！
+
+做老師我會繼續頂住加油㗎 💪
+既然你份聖誕禮物咁高分，出年就繼續由我免費做你嘅「最強臥底」啦！
+
+祝你聖誕快樂，日日開心、畫得更靚 ✨`,
+    secretFoilText: "✨ 隱藏彩蛋：2027 臥底任務包埋請飲熱朱古力 ☕ ✨",
+    caiQuotes: [
+      "Merry Christmas! 🎄✨",
+      "Jack Sir 話我畫得攞 A++！😎",
+      "2027 繼續做你最強臥底 🕵️",
+      "唔准再戳我棵菜啦 🥬💦",
+      "試下左右轉張卡，左頁有反光暗字！✨",
+      "記得轉去背面睇下有咩彩蛋 👀"
+    ],
+    rejectQuips: [
+      "唔俾拒絕 😆",
+      "老師話唔合格，重揀！",
+      "呢個掣壞咗㗎 🤫",
+      "隻菜唔准你拒絕 🥬",
+      "放棄掙扎續約啦 ❤️"
+    ]
+  };
+
+  document.getElementById("coverTo").textContent = CARD_CONFIG.coverTo;
+  document.getElementById("coverFrom").textContent = CARD_CONFIG.senderName;
+  document.getElementById("letterTo").textContent = `To ${CARD_CONFIG.recipientName}：`;
+  document.getElementById("letterDate").textContent = CARD_CONFIG.dateText;
+  document.getElementById("letterBody").textContent = CARD_CONFIG.letterBody;
+  document.getElementById("letterSign").textContent = `— ${CARD_CONFIG.senderName} 🎄`;
+  document.getElementById("secretFoilMsg").textContent = CARD_CONFIG.secretFoilText;
+
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.playing = false;
+      this.timer = null;
+      this.step = 0;
+      this.melody = [
+        [392.00, 1], [523.25, 1], [523.25, 0.5], [587.33, 0.5], [523.25, 0.5], [493.88, 0.5],
+        [440.00, 1], [440.00, 1], [440.00, 1], [587.33, 1], [587.33, 0.5], [659.25, 0.5],
+        [587.33, 0.5], [523.25, 0.5], [493.88, 1], [392.00, 1], [392.00, 1], [659.25, 1],
+        [659.25, 0.5], [698.46, 0.5], [659.25, 0.5], [587.33, 0.5], [523.25, 1], [440.00, 1],
+        [392.00, 0.5], [392.00, 0.5], [440.00, 1], [587.33, 1], [493.88, 1], [523.25, 2],
+        [0, 1]
+      ];
+    }
+
+    ensure() {
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === "suspended") {
+        this.ctx.resume().catch(() => {});
+      }
+    }
+    
+    bell(freq, dur = 0.65, vol = 0.08, delay = 0) {
+      if (!this.ctx || !freq) return;
+      const t = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const overtone = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+    
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, t);
+      overtone.type = "triangle";
+      overtone.frequency.setValueAtTime(freq * 2.0, t);
+    
+      const overGain = this.ctx.createGain();
+      overGain.gain.setValueAtTime(0.18, t);
+    
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.linearRampToValueAtTime(vol, t + 0.014);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    
+      osc.connect(gain);
+      overtone.connect(overGain);
+      overGain.connect(gain);
+      gain.connect(this.ctx.destination);
+    
+      osc.start(t);
+      overtone.start(t);
+      osc.stop(t + dur + 0.05);
+      overtone.stop(t + dur + 0.05);
+    }
+    
+    playOpenChime() {
+      this.ensure();
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.bell(f, 0.9, 0.075, i * 0.07));
+    }
+    
+    playPoke() {
+      this.ensure();
+      this.bell(660, 0.28, 0.07, 0);
+      this.bell(880, 0.36, 0.075, 0.06);
+    }
+    
+    playDodge() {
+      this.ensure();
+      if (!this.ctx) return;
+      const t = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(420, t);
+      osc.frequency.exponentialRampToValueAtTime(220, t + 0.12);
+      gain.gain.setValueAtTime(0.06, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.14);
+    }
+    
+    playCelebrate() {
+      this.ensure();
+      [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => this.bell(f, 1.0, 0.085, i * 0.065));
+    }
+    
+    toggleMusic() {
+      this.ensure();
+      this.playing = !this.playing;
+      if (this.playing) {
+        this.scheduleNext();
+      } else if (this.timer) {
+        clearTimeout(this.timer);
+        this.timer = null;
+      }
+      return this.playing;
+    }
+    
+    scheduleNext() {
+      if (!this.playing) return;
+      const [freq, beats] = this.melody[this.step % this.melody.length];
+      if (freq > 0) this.bell(freq, 0.85, 0.058, 0);
+      this.step++;
+      this.timer = setTimeout(() => this.scheduleNext(), beats * 380);
+    }
+  }
+  const sound = new SoundEngine();
+
+  const bgCanvas = document.getElementById("snowBgCanvas");
+  const bgCtx = bgCanvas.getContext("2d");
+  const fxCanvas = document.getElementById("fxCanvas");
+  const fxCtx = fxCanvas.getContext("2d");
+
+  let viewW = 0, viewH = 0, dpr = 1;
+  const flakes = [];
+  const sparkles = [];
+  let blizzardEnergy = 0;
+
+  function resizeCanvases() {
+    const shell = document.getElementById("appShell");
+    viewW = shell.clientWidth;
+    viewH = shell.clientHeight;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    [bgCanvas, fxCanvas].forEach(c => {
+      c.width = viewW * dpr;
+      c.height = viewH * dpr;
+      c.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0);
+    });
+  }
+
+  function initSnow() {
+    flakes.length = 0;
+    const count = Math.min(110, Math.max(55, Math.floor((viewW * viewH) / 9000)));
+    for (let i = 0; i < count; i++) {
+      flakes.push({
+        x: Math.random() * viewW,
+        y: Math.random() * viewH,
+        r: 1.0 + Math.random() * 3.1,
+        vy: 0.35 + Math.random() * 0.95,
+        vx: (Math.random() - 0.5) * 0.4,
+        alpha: 0.22 + Math.random() * 0.62,
+        phase: Math.random() * Math.PI * 2,
+        layer: Math.random() > 0.72 ? 1 : 0
+      });
+    }
+  }
+
+  function burstSparkles(x, y, count = 28, palette = ["#ffe998", "#f2bd52", "#ffffff", "#ff7582"]) {
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+      const spd = 1.6 + Math.random() * 5.2;
+      sparkles.push({
+        x, y,
+        vx: Math.cos(ang) * spd,
+        vy: Math.sin(ang) * spd - 1.4,
+        size: 2 + Math.random() * 3.8,
+        life: 1,
+        decay: 0.015 + Math.random() * 0.02,
+        color: palette[i % palette.length],
+        rot: Math.random() * Math.PI
+      });
+    }
+  }
+
+  function triggerBlizzard() {
+    blizzardEnergy = 1.0;
+    showToast("❄️ 聖誕暴風雪來襲！（手機搖一搖都可以觸發）");
+    burstSparkles(viewW * 0.5, viewH * 0.28, 22, ["#ffffff", "#d8f3ff", "#ffe998"]);
+  }
+
+  const cardPivot = document.getElementById("cardPivot");
+  const leafLeft = document.getElementById("leafLeft");
+  const tableShadow = document.getElementById("tableShadow");
+  const popupRoot = document.getElementById("popupRoot");
+  const popupTree = document.getElementById("popupTree");
+  const popupCai = document.getElementById("popupCai");
+  const ribbonWrap = document.getElementById("ribbonWrap");
+  const hudText = document.getElementById("hudText");
+  const btnToggleOpen = document.getElementById("btnToggleOpen");
+  const btnFlipBack = document.getElementById("btnFlipBack");
+  const btnSnow = document.getElementById("btnSnow");
+  const btnMusic = document.getElementById("btnMusic");
+  const toastEl = document.getElementById("toast");
+
+  const CARD_W = 326;
+  const CARD_H = 440;
+
+  const state = {
+    isOpen: false,
+    isBackView: false,
+    unsealed: false,
+    openProgress: 0,
+    targetOpen: 0,
+    rotX: 7,
+    rotY: -12,
+    targetRotX: 7,
+    targetRotY: -12,
+    gyroX: 0,
+    gyroY: 0,
+    dragging: false,
+    lastX: 0,
+    lastY: 0,
+    secretFound: false,
+    backFound: false,
+    time: 0
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+  }
+
+  function setCardOpen(open) {
+    state.isOpen = open;
+    state.targetOpen = open ? 1 : 0;
+    if (open) {
+      state.isBackView = false;
+      state.targetRotY = 0;
+      state.targetRotX = 10;
+      if (!state.unsealed) {
+        state.unsealed = true;
+        ribbonWrap.classList.add("unsealed");
+      }
+      sound.playOpenChime();
+      burstSparkles(viewW * 0.5, viewH * 0.48, 34);
+      btnToggleOpen.textContent = "📕 闔起賀卡";
+      btnFlipBack.textContent = "🔄 睇背面";
+      hudText.textContent = "拖曳左右轉動搵「反光暗字」· 戳中間隻菜有驚喜";
+    } else {
+      btnToggleOpen.textContent = "📖 打開賀卡";
+      hudText.textContent = "拖曳任意角度 3D 旋轉 · 禁「打開賀卡」再睇立體內頁";
+    }
+  }
+
+  document.getElementById("waxSealBtn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (!state.isOpen) {
+      setCardOpen(true);
+      if (!sound.playing) {
+        sound.toggleMusic();
+        btnMusic.classList.add("active");
+        btnMusic.textContent = "🎵 音樂中";
+      }
+      showToast("✨ 火漆已拆封！歡迎來到 3D 聖誕回禮");
+    }
+  });
+
+  btnToggleOpen.addEventListener("click", () => setCardOpen(!state.isOpen));
+
+  btnFlipBack.addEventListener("click", () => {
+    state.isBackView = !state.isBackView;
+    if (state.isBackView) {
+      state.targetRotY = 180;
+      state.targetRotX = 6;
+      btnFlipBack.textContent = "🔄 轉返正面";
+      if (!state.backFound) {
+        state.backFound = true;
+        setTimeout(() => showToast("👀 連背面格仔彩蛋都俾你搵到！"), 420);
+      }
+    } else {
+      state.targetRotY = state.isOpen ? 0 : -12;
+      state.targetRotX = state.isOpen ? 10 : 7;
+      btnFlipBack.textContent = "🔄 睇背面";
+    }
+  });
+
+  btnSnow.addEventListener("click", triggerBlizzard);
+
+  btnMusic.addEventListener("click", () => {
+    const on = sound.toggleMusic();
+    btnMusic.classList.toggle("active", on);
+    btnMusic.textContent = on ? "🎵 音樂中" : "🎵 音樂盒";
+  });
+
+  // Interactive Pokeable "菜" Character
+  const caiHero = document.getElementById("caiHero");
+  const speechBubble = document.getElementById("speechBubble");
+  let quoteIdx = 0;
+  let bubbleTimer = null;
+
+  caiHero.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (state.openProgress < 0.45) return;
+    sound.playPoke();
+    caiHero.classList.remove("bouncing");
+    void caiHero.offsetWidth;
+    caiHero.classList.add("bouncing");
+
+    speechBubble.textContent = CARD_CONFIG.caiQuotes[quoteIdx % CARD_CONFIG.caiQuotes.length];
+    quoteIdx++;
+    speechBubble.classList.add("show");
+    clearTimeout(bubbleTimer);
+    bubbleTimer = setTimeout(() => speechBubble.classList.remove("show"), 2600);
+    
+    const rect = caiHero.getBoundingClientRect();
+    burstSparkles(rect.left + rect.width / 2, rect.top + rect.height * 0.4, 18, ["#92e873", "#ffe998", "#ff8ca0", "#ffffff"]);
+  });
+
+  // Interactive 2027 Undercover Renewal Contract
+  const btnAccept = document.getElementById("btnAccept");
+  const btnReject = document.getElementById("btnReject");
+  const contractStatus = document.getElementById("contractStatus");
+  const signedSeal = document.getElementById("signedSeal");
+  let rejectCount = 0;
+  let signed = false;
+
+  function dodgeReject(e) {
+    if (signed) return;
+    if (e) e.stopPropagation();
+    rejectCount++;
+    sound.playDodge();
+
+    if (rejectCount >= 5) {
+      btnReject.textContent = "好啦我續約 ❤️";
+      btnReject.style.transform = "translate(0, 0)";
+      btnReject.style.background = "#ffe9ec";
+      btnReject.style.color = "#b82431";
+      btnReject.style.borderColor = "#c62834";
+      contractStatus.textContent = "哈哈，拒絕掣投降咗啦 😆";
+      btnReject.onclick = acceptContract;
+      return;
+    }
+    
+    const dx = (Math.random() > 0.5 ? 1 : -1) * (18 + Math.random() * 44);
+    const dy = -(16 + Math.random() * 48);
+    const rot = (Math.random() - 0.5) * 18;
+    btnReject.style.transform = `translate(${dx.toFixed(0)}px, ${dy.toFixed(0)}px) rotate(${rot.toFixed(0)}deg)`;
+    contractStatus.textContent = CARD_CONFIG.rejectQuips[(rejectCount - 1) % CARD_CONFIG.rejectQuips.length];
+  }
+
+  btnReject.addEventListener("mouseenter", dodgeReject);
+  btnReject.addEventListener("pointerdown", (e) => {
+    if (rejectCount < 5) {
+      e.preventDefault();
+      dodgeReject(e);
+    }
+  });
+
+  function acceptContract(e) {
+    if (e) e.stopPropagation();
+    if (signed) {
+      burstSparkles(viewW * 0.5, viewH * 0.5, 28);
+      return;
+    }
+    signed = true;
+    sound.playCelebrate();
+    signedSeal.classList.add("stamped");
+    btnAccept.textContent = "✅ 已續約 · 2027 見！";
+    btnReject.style.display = "none";
+    contractStatus.textContent = "🎉 續約成功！2027 繼續並肩作戰！";
+    showToast("🎉 2027 臥底續約正式生效！Merry Christmas!");
+    blizzardEnergy = Math.max(blizzardEnergy, 0.7);
+    burstSparkles(viewW * 0.55, viewH * 0.62, 42);
+    setTimeout(() => burstSparkles(viewW * 0.42, viewH * 0.35, 32), 260);
+  }
+  btnAccept.addEventListener("click", acceptContract);
+
+  const stage = document.getElementById("stage");
+  stage.addEventListener("pointerdown", (e) => {
+    if (e.target.closest("button") || e.target.closest("#caiHero")) return;
+    state.dragging = true;
+    state.lastX = e.clientX;
+    state.lastY = e.clientY;
+    stage.setPointerCapture(e.pointerId);
+  });
+
+  stage.addEventListener("pointermove", (e) => {
+    if (!state.dragging) return;
+    const dx = e.clientX - state.lastX;
+    const dy = e.clientY - state.lastY;
+    state.lastX = e.clientX;
+    state.lastY = e.clientY;
+    state.targetRotY += dx * 0.48;
+    state.targetRotX = Math.max(-42, Math.min(42, state.targetRotX - dy * 0.38));
+  });
+
+  stage.addEventListener("pointerup", () => { state.dragging = false; });
+  stage.addEventListener("pointercancel", () => { state.dragging = false; });
+
+  if (window.DeviceOrientationEvent) {
+    window.addEventListener("deviceorientation", (e) => {
+      if (e.gamma == null || e.beta == null) return;
+      state.gyroY = Math.max(-18, Math.min(18, e.gamma * 0.45));
+      state.gyroX = Math.max(-12, Math.min(12, (e.beta - 45) * 0.3));
+    }, { passive: true });
+  }
+
+  if (window.DeviceMotionEvent) {
+    let lastShake = 0;
+    window.addEventListener("devicemotion", (e) => {
+      const a = e.accelerationIncludingGravity;
+      if (!a) return;
+      const mag = Math.hypot(a.x || 0, a.y || 0, a.z || 0);
+      if (mag > 22 && Date.now() - lastShake > 1800) {
+        lastShake = Date.now();
+        triggerBlizzard();
+      }
+    }, { passive: true });
+  }
+
+  function easeOutBack(t) {
+    const c1 = 1.55;
+    const c3 = c1 + 1;
+    return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+  }
+
+  function animate(now) {
+    state.time = now * 0.001;
+
+    state.openProgress += (state.targetOpen - state.openProgress) * 0.085;
+    if (Math.abs(state.targetOpen - state.openProgress) < 0.0005) state.openProgress = state.targetOpen;
+    
+    const idleY = state.dragging ? 0 : Math.sin(state.time * 0.85) * 2.6;
+    const idleX = state.dragging ? 0 : Math.cos(state.time * 0.65) * 1.3;
+    
+    state.rotX += (state.targetRotX + state.gyroX + idleX - state.rotX) * 0.1;
+    state.rotY += (state.targetRotY + state.gyroY + idleY - state.rotY) * 0.1;
+    
+    const availW = viewW - 24;
+    const availH = viewH - 120;
+    const closedScale = Math.min(availW / (CARD_W * 1.1), availH / (CARD_H * 1.06), 1.06);
+    const openScale = Math.min(availW / (CARD_W * 2.06), availH / (CARD_H * 1.08), 1.02);
+    const scale = closedScale * (1 - state.openProgress) + openScale * state.openProgress;
+    
+    const centerShiftX = (-CARD_W * 0.5) * (1 - state.openProgress);
+    
+    cardPivot.style.transform =
+      `scale(${scale.toFixed(4)}) rotateX(${state.rotX.toFixed(2)}deg) rotateY(${state.rotY.toFixed(2)}deg) translateX(${centerShiftX.toFixed(2)}px)`;
+    
+    const foldAngle = -164 * state.openProgress;
+    leafLeft.style.transform = `translateZ(2.4px) rotateY(${foldAngle.toFixed(2)}deg)`;
+    
+    const shadowW = CARD_W * (1.12 + state.openProgress * 0.92);
+    tableShadow.style.width = `${shadowW.toFixed(0)}px`;
+    tableShadow.style.left = `${(CARD_W * 0.5 * (1 - state.openProgress)).toFixed(1)}px`;
+    
+    let normY = ((state.rotY % 360) + 540) % 360 - 180;
+    const viewingBack = Math.abs(normY) > 95;
+    
+    if (viewingBack && !state.backFound && state.dragging) {
+      state.backFound = true;
+      showToast("👀 你發現咗背面嘅格仔彩蛋！");
+    }
+    
+    const popRaw = Math.max(0, Math.min(1, (state.openProgress - 0.16) / 0.84));
+    const popEase = popRaw > 0 ? easeOutBack(popRaw) : 0;
+    
+    if (popRaw < 0.04 || viewingBack) {
+      popupRoot.style.opacity = "0";
+      popupRoot.style.pointerEvents = "none";
+    } else {
+      const fadeBack = Math.max(0, Math.min(1, (95 - Math.abs(normY)) / 18));
+      popupRoot.style.opacity = (Math.min(1, popRaw * 1.4) * fadeBack).toFixed(3);
+      popupRoot.style.pointerEvents = popRaw > 0.6 && !viewingBack ? "auto" : "none";
+    
+      const treeZ = 2 + popEase * 44;
+      const treeTilt = (1 - popRaw) * 76 - 4;
+      const treeScale = 0.25 + popEase * 0.75;
+      popupTree.style.transform = `translateZ(${treeZ.toFixed(1)}px) rotateX(${treeTilt.toFixed(1)}deg) scale(${treeScale.toFixed(3)})`;
+    
+      const caiZ = 2 + popEase * 76;
+      const caiTilt = (1 - popRaw) * 80 - 6;
+      const caiScale = 0.2 + popEase * 0.8;
+      popupCai.style.transform = `translateZ(${caiZ.toFixed(1)}px) translateY(38px) rotateX(${caiTilt.toFixed(1)}deg) scale(${caiScale.toFixed(3)})`;
+    }
+    
+    const glareX = 50 + Math.sin((state.rotY * Math.PI) / 180) * 44;
+    const glareY = 44 - Math.sin((state.rotX * Math.PI) / 180) * 38;
+    const foilPos = 50 + Math.sin(((state.rotY + state.rotX * 0.6) * Math.PI) / 90) * 48;
+    
+    const tiltMag = Math.hypot(normY, state.rotX - 10);
+    const reveal = state.openProgress > 0.65
+      ? Math.max(0.16, Math.min(1.0, (tiltMag - 10) / 18))
+      : 0.16;
+    
+    if (reveal > 0.82 && !state.secretFound && state.openProgress > 0.8 && !viewingBack) {
+      state.secretFound = true;
+      showToast("✨ 反光解鎖！發現隱藏燙金彩蛋！");
+      burstSparkles(viewW * 0.34, viewH * 0.66, 20, ["#fff3b8", "#e5b444", "#ffffff"]);
+    }
+    
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty("--glare-x", `${glareX.toFixed(1)}%`);
+    rootStyle.setProperty("--glare-y", `${glareY.toFixed(1)}%`);
+    rootStyle.setProperty("--foil-pos", `${foilPos.toFixed(1)}%`);
+    rootStyle.setProperty("--secret-reveal", reveal.toFixed(3));
+    
+    bgCtx.clearRect(0, 0, viewW, viewH);
+    fxCtx.clearRect(0, 0, viewW, viewH);
+    
+    blizzardEnergy *= 0.988;
+    const wind = Math.sin(state.time * 0.4) * 0.4 + blizzardEnergy * 3.8 + state.gyroY * 0.05;
+    const speedMult = 1 + blizzardEnergy * 3.4;
+    
+    for (const f of flakes) {
+      f.y += f.vy * speedMult;
+      f.x += (f.vx + Math.sin(state.time * 1.1 + f.phase) * 0.35 + wind) * (f.layer ? 1.35 : 0.75);
+      if (f.y > viewH + 8) { f.y = -8; f.x = Math.random() * viewW; }
+      if (f.x > viewW + 8) f.x = -8;
+      if (f.x < -8) f.x = viewW + 8;
+    
+      const ctx = f.layer ? fxCtx : bgCtx;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255, 250, 238, ${f.alpha})`;
+      ctx.fill();
+    }
+    
+    for (let i = sparkles.length - 1; i >= 0; i--) {
+      const s = sparkles[i];
+      s.x += s.vx;
+      s.y += s.vy;
+      s.vy += 0.08;
+      s.life -= s.decay;
+      if (s.life <= 0) { sparkles.splice(i, 1); continue; }
+    
+      fxCtx.save();
+      fxCtx.translate(s.x, s.y);
+      fxCtx.rotate(s.rot + s.life * 3);
+      fxCtx.globalAlpha = s.life;
+      fxCtx.fillStyle = s.color;
+      const r = s.size;
+      fxCtx.beginPath();
+      fxCtx.moveTo(0, -r * 1.6);
+      fxCtx.quadraticCurveTo(r * 0.25, -r * 0.25, r * 1.6, 0);
+      fxCtx.quadraticCurveTo(r * 0.25, r * 0.25, 0, r * 1.6);
+      fxCtx.quadraticCurveTo(-r * 0.25, r * 0.25, -r * 1.6, 0);
+      fxCtx.quadraticCurveTo(-r * 0.25, -r * 0.25, 0, -r * 1.6);
+      fxCtx.fill();
+      fxCtx.restore();
+    }
+    
+    requestAnimationFrame(animate);
+  }
+
+  resizeCanvases();
+  initSnow();
+  window.addEventListener("resize", () => { resizeCanvases(); initSnow(); });
+  requestAnimationFrame(animate);
+})();
+</script>
+</body>
+</html>
